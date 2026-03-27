@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Интерактив: «Внесли изменения в ФНП» | Повторная идентификация ОПО</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: white;
+            font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(112deg, #e6f3ff 0%, #d4eaff 100%);
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1565c0;
+            margin-bottom: 0;
+            line-height: 1.3;
+        }
+
+        .situation-card {
+            margin: 20px 20px 24px 20px;
+            background: #fefaf0;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #ffe0b5;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .situation-text {
+            flex: 2;
+            min-width: 200px;
+        }
+        .situation-text p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #2c2c2c;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .situation-text p:last-child {
+            margin-bottom: 0;
+        }
+        .situation-image {
+            flex: 1;
+            min-width: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .situation-image img {
+            max-width: 120px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .quiz-area {
+            padding: 0 20px 24px 20px;
+        }
+        .question-slide {
+            background: #f8fcff;
+            border-radius: 28px;
+            padding: 24px 20px;
+            animation: fadeIn 0.35s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .option:hover {
+            background: #eef2ff;
+            border-color: #1976d2;
+            transform: translateX(4px);
+        }
+        .option.selected {
+            background: #eef2ff;
+            border-color: #1976d2;
+        }
+        .option input {
+            width: 20px;
+            height: 20px;
+            accent-color: #1976d2;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            font-weight: 500;
+            color: #1e2a3a;
+        }
+        .btn-next {
+            background: linear-gradient(105deg, #1976d2, #0d47a1);
+            border: none;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-next:hover {
+            transform: scale(1.01);
+            opacity: 0.96;
+        }
+
+        .final-slide {
+            background: #f8fcff;
+            border-radius: 28px;
+            padding: 24px 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        .final-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .final-header span {
+            font-size: 1.8rem;
+        }
+        .final-header h3 {
+            color: #2e7d32;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .summary-block {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .summary-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 16px;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .summary-question {
+            font-weight: 700;
+            color: #1976d2;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        .summary-answer {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .summary-explanation {
+            font-size: 0.8rem;
+            color: #5a6e85;
+            line-height: 1.4;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 16px;
+            margin-top: 8px;
+        }
+        .correct-icon {
+            color: #2e7d32;
+            font-weight: 700;
+        }
+        .wrong-icon {
+            color: #c62828;
+            font-weight: 700;
+        }
+        .key-message {
+            background: #e8f5e9;
+            padding: 16px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #2e7d32;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+        .btn-restart {
+            background: transparent;
+            border: 2px solid #1976d2;
+            padding: 12px 20px;
+            font-weight: 700;
+            color: #1976d2;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .btn-restart:hover {
+            background: #e3f2fd;
+        }
+        .temp-msg {
+            margin-top: 16px;
+            padding: 10px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @media (max-width: 550px) {
+            body { padding: 12px; }
+            .situation-card { margin: 16px; padding: 16px; gap: 12px; }
+            .situation-text p { font-size: 0.9rem; }
+            .situation-image img { width: 80px; }
+            .question-slide { padding: 20px 16px; }
+            .option { padding: 12px 14px; }
+            .option label { font-size: 0.85rem; }
+            .btn-next { padding: 12px 16px; font-size: 0.9rem; }
+            .final-slide { padding: 20px 16px; }
+            .final-header h3 { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-card">
+        <div class="header">
+            <h1>Ситуация 4. Внесли изменения в ФНП</h1>
+        </div>
+
+        <div class="situation-card">
+            <div class="situation-text">
+                <p>В 2024 году в ФНП ПБ ПС внесены изменения, после которых вышки для подъема людей на высоту до 6 м перестали обладать признаками опасности ОПО.</p>
+                <p>У индивидуального предпринимателя Оганесян Р.Р. как раз четыре таких вышки зарегистрированы в составе ОПО "Участок транспортный".</p>
+                <p>Теперь эти вышки больше не считаются опасными производственными объектами.</p>
+            </div>
+            <div class="situation-image">
+                <img src="1.png" alt="Вышка строительная" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2864/2864720.png'; this.onerror=null;">
+            </div>
+        </div>
+
+        <div class="quiz-area" id="quiz-area"></div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "Нужна повторная идентификация в этой ситуации?",
+            options: [
+                { value: "yes", label: "ДА" },
+                { value: "no", label: "НЕТ" }
+            ],
+            correct: "yes",
+            explanation: "Верно! Изменение критериев отнесения к ОПО — основание для повторной идентификации. Проведение идентификации позволит исключить вышки из состава ОПО, что снизит финансовые и организационные затраты: уменьшатся страховые взносы, отпадет необходимость в экспертизе промышленной безопасности.",
+            wrongExplanation: "Неверно. При изменении законодательства и критериев отнесения к ОПО необходимо провести повторную идентификацию. Это позволит актуализировать сведения в реестре и исключить оборудование, которое больше не обладает признаками опасности."
+        },
+        {
+            text: "Чем грозит, если не провести идентификацию? (можно выбрать несколько вариантов)",
+            options: [
+                { value: "fine", label: "Штрафом при проверке за несоответствие требованиям" },
+                { value: "expertise", label: "Придется продолжать проводить экспертизу промышленной безопасности" },
+                { value: "insurance", label: "Страховые взносы останутся на прежнем уровне" },
+                { value: "nothing", label: "Ничем, Ростехнадзор сам всё исправит" }
+            ],
+            correct: ["fine", "expertise", "insurance"],
+            isMulti: true,
+            explanation: "Верно! Пока вышки в реестре, они считаются действующим оборудованием. При проверке инспекторы будут требовать полного соблюдения требований промбезопасности. Также сохранятся затраты на экспертизу и страховые взносы. Ростехнадзор не будет сам исключать оборудование из реестра — это обязанность владельца.",
+            wrongExplanation: "Не все верно. Основные риски: штраф при проверке за несоответствие требованиям, необходимость продолжать экспертизу и платить страховые взносы. Ростехнадзор не исправит данные за вас — ответственность лежит на владельце ОПО."
+        },
+        {
+            text: "Что надо сделать в этой ситуации?",
+            options: [
+                { value: "nothing", label: "Ничего, подождать пока Ростехнадзор сам исключит вышки" },
+                { value: "dismantle", label: "Демонтировать вышки, чтобы их не проверяли" },
+                { value: "identify", label: "Провести идентификацию, сопоставить характеристики с новыми критериями и подать заявление в Ростехнадзор" },
+                { value: "hide", label: "Скрыть вышки от инспекторов при проверке" }
+            ],
+            correct: "identify",
+            explanation: "Верно! Что нужно сделать:\n1. Провести идентификацию, сопоставить характеристики техустройств с обновленными критериями ОПО\n2. Оформить результаты идентификации\n3. Подать заявление в Ростехнадзор о внесении изменений в реестр\n4. Необходимость корректировки обосновать в заключении по итогам идентификации.\nЭто позволит исключить вышки из состава ОПО и снизить затраты.",
+            wrongExplanation: "Неверно. Нельзя ждать, пока Ростехнадзор сам внесет изменения, или пытаться скрыть оборудование. Единственный правильный путь — провести повторную идентификацию и официально исключить вышки из реестра."
+        }
+    ];
+
+    let currentIndex = 0;
+    let userAnswers = [null, [], null];
+    let completed = false;
+    const quizArea = document.getElementById('quiz-area');
+
+    function renderQuestion() {
+        if (completed) {
+            renderFinal();
+            return;
+        }
+
+        const q = questions[currentIndex];
+        const isMulti = q.isMulti || false;
+        const currentAnswer = userAnswers[currentIndex];
+
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            let checked = false;
+            if (isMulti && Array.isArray(currentAnswer)) {
+                checked = currentAnswer.includes(opt.value);
+            } else if (!isMulti && currentAnswer !== null) {
+                checked = currentAnswer === opt.value;
+            }
+            const checkedAttr = checked ? 'checked' : '';
+            const idSafe = `opt_${currentIndex}_${idx}`;
+            optionsHtml += `
+                <div class="option" data-value="${opt.value}">
+                    <input type="${isMulti ? 'checkbox' : 'radio'}" name="question_${currentIndex}" value="${opt.value}" id="${idSafe}" ${checkedAttr}>
+                    <label for="${idSafe}">${opt.label}</label>
+                </div>
+            `;
+        });
+
+        const html = `
+            <div class="question-slide">
+                <div class="question-text">${q.text}</div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+                <button class="btn-next" id="nextBtn">${currentIndex === questions.length - 1 ? 'ЗАВЕРШИТЬ' : 'ДАЛЕЕ'}</button>
+            </div>
+        `;
+        quizArea.innerHTML = html;
+
+        document.querySelectorAll('.option').forEach(opt => {
+            const input = opt.querySelector('input');
+            input.addEventListener('change', () => {
+                if (isMulti) {
+                    const selected = Array.from(document.querySelectorAll('#optionsContainer input:checked')).map(inp => inp.value);
+                    userAnswers[currentIndex] = selected;
+                } else {
+                    const selected = document.querySelector('#optionsContainer input:checked');
+                    if (selected) userAnswers[currentIndex] = selected.value;
+                }
+                document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                document.querySelectorAll('#optionsContainer input:checked').forEach(inp => {
+                    inp.closest('.option')?.classList.add('selected');
+                });
+            });
+            if (input.checked) opt.classList.add('selected');
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const currentVal = userAnswers[currentIndex];
+            const isValid = isMulti ? (Array.isArray(currentVal) && currentVal.length > 0) : (currentVal !== null);
+            if (!isValid) {
+                showTempMessage('Выберите вариант ответа', '#ff9800');
+                return;
+            }
+            if (currentIndex === questions.length - 1) {
+                completed = true;
+                renderFinal();
+            } else {
+                currentIndex++;
+                renderQuestion();
+            }
+        });
+    }
+
+    function renderFinal() {
+        const results = [];
+        const q1 = questions[0];
+        const isQ1Correct = userAnswers[0] === q1.correct;
+        results.push({
+            text: q1.text,
+            userLabel: userAnswers[0] === 'yes' ? 'ДА, нужна' : (userAnswers[0] === 'no' ? 'НЕТ, не нужна' : '—'),
+            correct: isQ1Correct,
+            explanation: isQ1Correct ? q1.explanation : q1.wrongExplanation
+        });
+
+        const q2 = questions[1];
+        const userQ2 = userAnswers[1] || [];
+        const correctSet = new Set(q2.correct);
+        const isQ2Correct = userQ2.length === q2.correct.length && userQ2.every(v => correctSet.has(v));
+        let userQ2Text = '';
+        if (userQ2.includes('fine')) userQ2Text += 'Штраф при проверке; ';
+        if (userQ2.includes('expertise')) userQ2Text += 'Придется проводить экспертизу; ';
+        if (userQ2.includes('insurance')) userQ2Text += 'Страховые взносы останутся; ';
+        if (userQ2.includes('nothing')) userQ2Text += 'Ничем (неверно); ';
+        userQ2Text = userQ2Text || '—';
+        results.push({
+            text: q2.text,
+            userLabel: userQ2Text,
+            correct: isQ2Correct,
+            explanation: isQ2Correct ? q2.explanation : q2.wrongExplanation
+        });
+
+        const q3 = questions[2];
+        const isQ3Correct = userAnswers[2] === q3.correct;
+        let userQ3Text = '';
+        if (userAnswers[2] === 'nothing') userQ3Text = 'Ничего, ждать';
+        else if (userAnswers[2] === 'dismantle') userQ3Text = 'Демонтировать вышки';
+        else if (userAnswers[2] === 'identify') userQ3Text = 'Провести идентификацию';
+        else if (userAnswers[2] === 'hide') userQ3Text = 'Скрыть от инспекторов';
+        else userQ3Text = '—';
+        results.push({
+            text: q3.text,
+            userLabel: userQ3Text,
+            correct: isQ3Correct,
+            explanation: isQ3Correct ? q3.explanation : q3.wrongExplanation
+        });
+
+        let finalHtml = `
+            <div class="final-slide">
+                <div class="final-header">
+                    <span>📋</span>
+                    <h3>Итоговый разбор ситуации</h3>
+                </div>
+                <div class="summary-block">
+        `;
+        results.forEach((res, idx) => {
+            finalHtml += `
+                <div class="summary-item">
+                    <div class="summary-question">${idx+1}. ${res.text}</div>
+                    <div class="summary-answer">
+                        <span class="${res.correct ? 'correct-icon' : 'wrong-icon'}">${res.correct ? '✓' : '✗'}</span> 
+                        <strong>Ваш ответ:</strong> ${res.userLabel}
+                    </div>
+                    <div class="summary-explanation">${res.explanation}</div>
+                </div>
+            `;
+        });
+        finalHtml += `
+                </div>
+                <div class="key-message">
+                    Ключевая мысль: Изменение законодательства и критериев отнесения к ОПО — основание для повторной идентификации. Исключение вышек из состава ОПО снизит затраты на страхование и экспертизу, а также избавит от рисков при проверках. Важно не ждать, а действовать самостоятельно.
+                </div>
+                <button class="btn-restart" id="restartBtn">ПРОЙТИ ЗАНОВО</button>
+            </div>
+        `;
+        quizArea.innerHTML = finalHtml;
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            currentIndex = 0;
+            userAnswers = [null, [], null];
+            completed = false;
+            renderQuestion();
+        });
+    }
+
+    function showTempMessage(msg, bgColor) {
+        const existing = document.querySelector('.temp-msg');
+        if (existing) existing.remove();
+        const div = document.createElement('div');
+        div.className = 'temp-msg';
+        div.textContent = msg;
+        div.style.backgroundColor = bgColor;
+        div.style.color = 'white';
+        div.style.borderRadius = '40px';
+        div.style.padding = '10px 16px';
+        div.style.marginTop = '16px';
+        div.style.fontWeight = '600';
+        div.style.fontSize = '0.8rem';
+        div.style.textAlign = 'center';
+        const container = document.querySelector('.quiz-area .question-slide');
+        if (container) {
+            container.appendChild(div);
+        } else {
+            document.querySelector('.quiz-area')?.appendChild(div);
+        }
+        setTimeout(() => div.remove(), 2000);
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
